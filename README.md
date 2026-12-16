@@ -3,7 +3,7 @@
 **Student:** Ahmet Şahin - **Student number:** 0515220008
 **Course:** Programming for Data Science - Term Project
 
-**App link:** <https://....streamlit.app>
+**App link:** <https://yhkhjwz8p29drsne2evtyy.streamlit.app/>
 
 ## Project
 An interactive Streamlit app that predicts whether an e-commerce browsing session ends with a purchase.
