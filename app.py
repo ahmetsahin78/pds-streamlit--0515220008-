@@ -18,7 +18,7 @@ NUM_COLS = ["Administrative", "Administrative_Duration", "Informational", "Infor
             "PageValues", "SpecialDay"]
 CAT_COLS = ["Month", "VisitorType"]
 BOOL_COLS = ["Weekend"]
-# Anonymous integer codes (OS, browser, region, traffic source) carry no meaning a user could enter.
+# bu sutunlar sadece id kodu kullanici bunlari giremez o yuzden cikardim
 DROPPED = ["OperatingSystems", "Browser", "Region", "TrafficType"]
 FEATURES = NUM_COLS + CAT_COLS + BOOL_COLS
 
@@ -33,7 +33,7 @@ def train_model(df):
     X, y = df[FEATURES], df[TARGET]
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.2, random_state=42, stratify=y)
-    # The encoder is inside the Pipeline, so it learns the categories from the training set only.
+    # encoder pipeline icinde oldugu icin sadece train setten ogreniyor leakage olmuyor
     pre = ColumnTransformer([
         ("cat", OneHotEncoder(handle_unknown="ignore"), CAT_COLS),
     ], remainder="passthrough", verbose_feature_names_out=False)
@@ -63,7 +63,7 @@ tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
     "1. Data Overview", "2. Visualization", "3. Pre-processing",
     "4. Feature Importance", "5. Model", "6. Prediction"])
 
-# ---------------- Tab 1 ----------------
+# ---------------- sekme 1 ----------------
 with tab1:
     st.header("Online Shoppers Purchasing Intention")
     st.markdown(f"""
@@ -107,7 +107,7 @@ and can find out why other visitors leave. Online retailers and marketing teams 
              "are imbalanced. A model that always says 'no' would already be about 85% accurate, so we "
              "compare our accuracy with this baseline.")
 
-# ---------------- Tab 2 ----------------
+# ---------------- sekme 2 ----------------
 with tab2:
     st.header("Data Visualization")
 
@@ -170,7 +170,7 @@ information, one of them is partly redundant (see the heatmap in Tab 3).
     ax.set_title(f"{var} by purchase class")
     st.pyplot(fig)
 
-# ---------------- Tab 3 ----------------
+# ---------------- sekme 3 ----------------
 with tab3:
     st.header("Data Pre-processing")
 
@@ -237,12 +237,12 @@ stay the same. Normalization would be necessary for kNN, which is distance-based
 duration columns.
 """)
 
-# ---------------- Tab 4 ----------------
+# ---------------- sekme 4 ----------------
 with tab4:
     st.header("Feature Importance (Random Forest)")
     names = model.named_steps["pre"].get_feature_names_out()
     imp = pd.Series(model.named_steps["rf"].feature_importances_, index=names)
-    # Sum the one-hot columns back to their original variable so the ranking is easy to read.
+    # one hot sutunlarini toplayip tek degiskene ceviriyorum tablo daha okunakli olsun diye
     imp = imp.groupby(lambda n: next((c for c in CAT_COLS if n.startswith(c + "_")), n)).sum()
     imp = imp.sort_values(ascending=False).rename("importance")
 
@@ -274,7 +274,7 @@ This ranking makes sense: a shopper's behaviour in the session (which pages, how
 says more than calendar information.
 """)
 
-# ---------------- Tab 5 ----------------
+# ---------------- sekme 5 ----------------
 with tab5:
     st.header("Classification Model: Random Forest")
     st.markdown(f"""
@@ -303,7 +303,7 @@ kNN would need scaling and would suffer from the skewed distributions.
             "Accuracy alone flatters imbalanced data: the report shows the model finds buyers less reliably "
             "(lower recall for True) than non-buyers.")
 
-# ---------------- Tab 6 ----------------
+# ---------------- sekme 6 ----------------
 with tab6:
     st.header("Make a Prediction")
     left, right = st.columns([2, 1])
@@ -328,7 +328,7 @@ with tab6:
     right.metric("Error rate", f"{1 - acc:.2%}")
     if submitted:
         X_new = pd.DataFrame([inp])[FEATURES]
-        # Same fitted Pipeline as in Tab 5, so the input is encoded exactly like the training data.
+        # tab 5teki ayni pipeline kullanicinin girdisi de train verisi gibi isleniyor
         proba = model.predict_proba(X_new)[0]
         p_buy = proba[list(model.classes_).index(True)]
         if p_buy >= 0.5:
