@@ -37,7 +37,6 @@ streamlit run app.py
 - Course materials of Programming for Data Science.
 
 ## AI Use Statement
-<!-- Bunu kendi cümlelerinle, dürüstçe düzenle. -->
 I used Claude (Anthropic) as a helper while building this project: to understand the assignment requirements,
 to draft the structure of `app.py` (Pipeline with OneHotEncoder and Random Forest, the six tabs) and this README.
 I checked the output by running the app locally, reading every part of the code, comparing the numbers written in
