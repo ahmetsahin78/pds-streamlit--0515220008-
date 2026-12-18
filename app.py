@@ -18,7 +18,7 @@ NUM_COLS = ["Administrative", "Administrative_Duration", "Informational", "Infor
             "PageValues", "SpecialDay"]
 CAT_COLS = ["Month", "VisitorType"]
 BOOL_COLS = ["Weekend"]
-# bu sutunlar sadece id kodu kullanici bunlari giremez o yuzden cikardim
+# id kodlari anlamsiz cikardim
 DROPPED = ["OperatingSystems", "Browser", "Region", "TrafficType"]
 FEATURES = NUM_COLS + CAT_COLS + BOOL_COLS
 
@@ -33,7 +33,7 @@ def train_model(df):
     X, y = df[FEATURES], df[TARGET]
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.2, random_state=42, stratify=y)
-    # encoder pipeline icinde oldugu icin sadece train setten ogreniyor leakage olmuyor
+    # encoder sadece train sete fit oluyor leakage yok
     pre = ColumnTransformer([
         ("cat", OneHotEncoder(handle_unknown="ignore"), CAT_COLS),
     ], remainder="passthrough", verbose_feature_names_out=False)
@@ -242,7 +242,7 @@ with tab4:
     st.header("Feature Importance (Random Forest)")
     names = model.named_steps["pre"].get_feature_names_out()
     imp = pd.Series(model.named_steps["rf"].feature_importances_, index=names)
-    # one hot sutunlarini toplayip tek degiskene ceviriyorum tablo daha okunakli olsun diye
+    # one hot sutunlarini tek degiskende topluyorum
     imp = imp.groupby(lambda n: next((c for c in CAT_COLS if n.startswith(c + "_")), n)).sum()
     imp = imp.sort_values(ascending=False).rename("importance")
 
@@ -328,7 +328,7 @@ with tab6:
     right.metric("Error rate", f"{1 - acc:.2%}")
     if submitted:
         X_new = pd.DataFrame([inp])[FEATURES]
-        # tab 5teki ayni pipeline kullanicinin girdisi de train verisi gibi isleniyor
+        # ayni pipeline ile tahmin
         proba = model.predict_proba(X_new)[0]
         p_buy = proba[list(model.classes_).index(True)]
         if p_buy >= 0.5:
